@@ -564,6 +564,7 @@ if (storiesGallery && storiesTrack) {
   const cards = [...storiesTrack.querySelectorAll(".story-card")];
   const storiesSection = document.querySelector("#historias");
   const storiesPin = document.querySelector(".stories-pin");
+  const mobileStories = window.matchMedia("(max-width: 700px)");
   const dots = document.querySelector(".stories-dots");
   const prev = document.querySelector(".stories-prev");
   const next = document.querySelector(".stories-next");
@@ -612,7 +613,7 @@ if (storiesGallery && storiesTrack) {
 
   function goTo(index) {
     const targetIndex = Math.max(0, Math.min(cards.length - 1, index));
-    if (!storiesSection || !storiesPin) { show(targetIndex); return; }
+    if (mobileStories.matches || !storiesSection || !storiesPin) { show(targetIndex); return; }
     const top = storiesSection.getBoundingClientRect().top + window.scrollY;
     const distance = Math.max(0, storiesSection.offsetHeight - storiesPin.offsetHeight);
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -662,7 +663,7 @@ if (storiesGallery && storiesTrack) {
   });
   window.addEventListener("resize", () => show(active));
   window.addEventListener("scroll", () => {
-    if (!storiesSection || !storiesPin) return;
+    if (mobileStories.matches || !storiesSection || !storiesPin) return;
     const top = storiesSection.getBoundingClientRect().top + window.scrollY;
     const distance = Math.max(1, storiesSection.offsetHeight - storiesPin.offsetHeight);
     const progress = Math.max(0, Math.min(1, (window.scrollY - top) / distance));

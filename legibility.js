@@ -1,6 +1,7 @@
 // Mantiene todo el texto visible en un mínimo de 19 px sin reducir titulares mayores.
 (() => {
   const MIN_FONT_SIZE = 19;
+  const mobileLayout = window.matchMedia("(max-width: 700px)");
   const changes = new Map();
   const pseudoRules = new Set();
   const style = document.createElement("style");
@@ -20,6 +21,8 @@
     if (getComputedStyle(element).fontFamily.toLowerCase().includes("fuente unificada")) {
       element.classList.add("fuente-unificada-uppercase");
     }
+
+    if (mobileLayout.matches) return;
 
     const isTextControl = ["BUTTON", "INPUT", "SELECT", "TEXTAREA", "OPTION"].includes(element.tagName);
     if ((hasDirectText(element) || element.hasAttribute("placeholder") || isTextControl) && !changes.has(element)) {
@@ -87,3 +90,4 @@
   observer.observe(document.body, { childList: true, characterData: true, subtree: true });
   window.addEventListener("resize", rescanForViewport, { passive: true });
 })();
+

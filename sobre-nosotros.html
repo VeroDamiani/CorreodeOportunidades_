@@ -117,6 +117,7 @@
   const stage = track.querySelector('.co-about-stage');
   const panels = [...track.querySelectorAll('.co-presentacion-fila')];
   const next = stage.querySelector('.co-about-next');
+  const mobilePresentation = window.matchMedia('(max-width: 700px)');
   let active = 0;
   let ticking = false;
   let wheelTimer;
@@ -126,7 +127,7 @@
 
   const stickyTop = () => parseFloat(getComputedStyle(stage).top);
   const canStep = (direction) =>
-    Math.abs(stage.getBoundingClientRect().top - stickyTop()) < 2 &&
+    !mobilePresentation.matches && Math.abs(stage.getBoundingClientRect().top - stickyTop()) < 2 &&
     Boolean(panels[active + direction]);
 
   const step = (direction) => {
@@ -137,6 +138,16 @@
   };
 
   const update = () => {
+    if (mobilePresentation.matches) {
+      next.hidden = true;
+      panels.forEach(panel => {
+        panel.removeAttribute('aria-hidden');
+        panel.removeAttribute('data-position');
+        panel.inert = false;
+      });
+      ticking = false;
+      return;
+    }
     const rect = track.getBoundingClientRect();
     const range = track.offsetHeight - stage.offsetHeight;
     const stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
@@ -175,7 +186,7 @@
   });
 
   stage.addEventListener('wheel', (event) => {
-    if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (mobilePresentation.matches || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const direction = Math.sign(event.deltaY);
     if (direction !== wheelDirection) {
       clearTimeout(wheelTimer);
